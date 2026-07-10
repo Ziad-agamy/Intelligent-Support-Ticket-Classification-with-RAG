@@ -25,3 +25,8 @@ langchain-pinecone
 rank_bm25
 cohere
 langdetect
+
+# Evaluation
+ragas
+scipy
+statsmodels

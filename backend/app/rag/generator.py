@@ -22,9 +22,9 @@ class Generator():
         except Exception:
             return 'en'
 
-    async def generate(self, query: str, category: str = None) -> str:
+    async def generate(self, query: str, category: str = None, use_category_filter: bool = True) -> str:
         retriever = Retriever()
-        docs = await retriever.retrieve_docs(query, category)
+        docs = await retriever.retrieve_docs(query, category, use_category_filter)
 
         context = "\n\n---\n\n".join(doc.metadata.get('answer', 'No answer available in knowledge base.') for doc in docs)
 

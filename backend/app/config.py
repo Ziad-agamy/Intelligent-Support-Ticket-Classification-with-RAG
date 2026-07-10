@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     PINECONE_API_KEY: str
     PINECONE_INDEX_NAME: str
     OLLAMA_BASE_URL: str
+    OLLAMA_API_KEY: str
     PGHOST: str
     PGPORT: int
     PGDATABASE: str

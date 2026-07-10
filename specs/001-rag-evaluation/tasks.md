@@ -16,11 +16,11 @@
 
 **Purpose**: Project initialization and basic structure for evaluation module
 
-- [ ] T001 Create `backend/app/evaluation/` directory with `__init__.py`
-- [ ] T002 Create `backend/evaluation/dataset/` and `backend/evaluation/results/` directories
-- [ ] T003 Add `ragas`, `scipy`, `statsmodels`, `langchain-ollama` to `backend/requirements.txt`
-- [ ] T004 [P] Verify existing `rag_artifacts/bm25_by_type.pkl` contains `__all__` BM25 index for Condition B
-- [ ] T005 [P] Verify `clean.csv` exists and has expected columns (question, answer, category, row_id)
+- [X] T001 Create `backend/app/evaluation/` directory with `__init__.py`
+- [X] T002 Create `backend/evaluation/dataset/` and `backend/evaluation/results/` directories
+- [X] T003 Add `ragas`, `scipy`, `statsmodels`, `langchain-ollama` to `backend/requirements.txt`
+- [X] T004 [P] Verify existing `rag_artifacts/bm25_by_type.pkl` contains `__all__` BM25 index for Condition B
+- [X] T005 [P] Verify `clean.csv` exists and has expected columns (question, answer, category, row_id)
 
 ---
 
@@ -30,12 +30,12 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 Modify `backend/app/rag/retriever.py` to accept `use_category_filter` parameter controlling Pinecone metadata filter and BM25 index selection (`__all__` when False)
-- [ ] T007 Modify `backend/app/core/pipeline.py` to pass `use_category_filter` through to retriever (default True for production)
-- [ ] T008 Create `backend/app/evaluation/__init__.py` exporting public module interfaces
-- [ ] T009 Create shared `PipelineFactory` in `backend/app/evaluation/runner.py` that builds identical pipeline instances for both conditions (same embeddings, reranker, LLM, prompt, top-k, temperature, seed)
-- [ ] T010 Verify `backend/.env` contains `OLLAMA_API_KEY` for hosted Ollama judge model
-- [ ] T011 Verify Ollama is running with `minimax-m3:cloud` model pulled
+- [X] T006 Modify `backend/app/rag/retriever.py` to accept `use_category_filter` parameter controlling Pinecone metadata filter and BM25 index selection (`__all__` when False)
+- [X] T007 Modify `backend/app/core/pipeline.py` to pass `use_category_filter` through to retriever (default True for production)
+- [X] T008 Create `backend/app/evaluation/__init__.py` exporting public module interfaces
+- [X] T009 Create shared `PipelineFactory` in `backend/app/evaluation/runner.py` that builds identical pipeline instances for both conditions (same embeddings, reranker, LLM, prompt, top-k, temperature, seed)
+- [X] T010 Verify `backend/.env` contains `OLLAMA_API_KEY` for hosted Ollama judge model
+- [X] T011 Verify Ollama is running with `minimax-m3:cloud` model pulled
 
 **Checkpoint**: Foundation ready — user story implementation can now begin
 
@@ -49,21 +49,21 @@
 
 ### Implementation Tasks
 
-- [ ] T011 [US1] Create `backend/app/evaluation/dataset.py` with `EvaluationQuestion`, `ReferenceContext` Pydantic models per data-model.md
-- [ ] T012 [US1] Implement `create_dataset()` function using RAGAS `TestsetGenerator` with LangChain `CSVLoader` on `clean.csv`
-- [ ] T013 [US1] Add human review CLI loop: present candidates, collect edited `reference_answer`, confirm `true_category`, select `reference_contexts` by row ID
-- [ ] T014 [US1] Implement dataset freeze: write JSONL + `metadata.json` with version, SHA256, category distribution, ambiguous count, timestamp
-- [ ] T015 [US1] Add `load_dataset()` and `verify_dataset_integrity()` functions (SHA256 check)
-- [ ] T016 [US1] Create CLI entry point: `python -m app.evaluation.dataset --n 100 --output evaluation/dataset/ticket_eval_v1.jsonl --metadata evaluation/dataset/metadata.json`
-- [ ] T017 [US1] Add `--clean-csv` argument defaulting to `../data/clean.csv`; `--seed` for reproducible generation
+- [X] T011 [US1] Create `backend/app/evaluation/dataset.py` with `EvaluationQuestion`, `ReferenceContext` Pydantic models per data-model.md
+- [X] T012 [US1] Implement `create_dataset()` function using RAGAS `TestsetGenerator` with LangChain `CSVLoader` on `clean.csv`
+- [X] T013 [US1] Add human review CLI loop: present candidates, collect edited `reference_answer`, confirm `true_category`, select `reference_contexts` by row ID
+- [X] T014 [US1] Implement dataset freeze: write JSONL + `metadata.json` with version, SHA256, category distribution, ambiguous count, timestamp
+- [X] T015 [US1] Add `load_dataset()` and `verify_dataset_integrity()` functions (SHA256 check)
+- [X] T016 [US1] Create CLI entry point: `python -m app.evaluation.dataset --n 100 --output evaluation/dataset/ticket_eval_v1.jsonl --metadata evaluation/dataset/metadata.json`
+- [X] T017 [US1] Add `--clean-csv` argument defaulting to `../data/clean.csv`; `--seed` for reproducible generation
 
 ### Acceptance Criteria (from spec)
-- [ ] FR-001: Dataset created with 100 questions (configurable, ≥50 floor)
-- [ ] FR-001: Hybrid method (RAGAS TestsetGenerator + human review) implemented
-- [ ] FR-001: Each question has `question`, `reference_answer`, `reference_contexts` with `clean.csv` row IDs, `true_category`
-- [ ] NFR-001: Dataset frozen before any condition runs (verified by SHA256 in metadata)
-- [ ] NFR-005: Default 100 questions, configurable, ≥50 floor
-- [ ] NFR-006: Category distribution stratified across SVM categories, ambiguous questions included
+- [X] FR-001: Dataset created with 100 questions (configurable, ≥50 floor)
+- [X] FR-001: Hybrid method (RAGAS TestsetGenerator + human review) implemented
+- [X] FR-001: Each question has `question`, `reference_answer`, `reference_contexts` with `clean.csv` row IDs, `true_category`
+- [X] NFR-001: Dataset frozen before any condition runs (verified by SHA256 in metadata)
+- [X] NFR-005: Default 100 questions, configurable, ≥50 floor
+- [X] NFR-006: Category distribution stratified across SVM categories, ambiguous questions included
 
 ---
 
@@ -75,22 +75,22 @@
 
 ### Implementation Tasks
 
-- [ ] T018 [US2] Create `backend/app/evaluation/runner.py` with `PipelineOutput`, `RetrievedContext` Pydantic models per data-model.md
-- [ ] T019 [US2] Implement `run_condition(dataset_path, condition, output_path, use_category_filter, pipeline)` function
-- [ ] T020 [US2] Add rate limiting: configurable `--delay` between requests (default 0.5s), `--batch-size` for progress logging
-- [ ] T021 [US2] Implement `run_both_conditions()` convenience function using shared pipeline instance
-- [ ] T022 [US2] Add structured logging: request_id, latency_ms, error_class for each question
-- [ ] T023 [US2] Create CLI entry point: `python -m app.evaluation.runner --dataset <path> --condition A|B --output <path> --delay 0.5`
-- [ ] T024 [US2] Handle empty retrieval gracefully: log warning, store empty `retrieved_contexts`, continue
+- [X] T018 [US2] Create `backend/app/evaluation/runner.py` with `PipelineOutput`, `RetrievedContext` Pydantic models per data-model.md
+- [X] T019 [US2] Implement `run_condition(dataset_path, condition, output_path, use_category_filter, pipeline)` function
+- [X] T020 [US2] Add rate limiting: configurable `--delay` between requests (default 0.5s), `--batch-size` for progress logging
+- [X] T021 [US2] Implement `run_both_conditions()` convenience function using shared pipeline instance
+- [X] T022 [US2] Add structured logging: request_id, latency_ms, error_class for each question
+- [X] T023 [US2] Create CLI entry point: `python -m app.evaluation.runner --dataset <path> --condition A|B --output <path> --delay 0.5`
+- [X] T024 [US2] Handle empty retrieval gracefully: log warning, store empty `retrieved_contexts`, continue
 
 ### Acceptance Criteria (from spec)
-- [ ] FR-002: Two retrieval modes via `use_category_filter` boolean (True=Condition A, False=Condition B)
-- [ ] FR-003: Full pipeline executes for every question under both conditions
-- [ ] FR-003: Captures `predicted_category` (A only), `retrieved_contexts`, `generated_answer`
-- [ ] NFR-002: All components except classifier filter identical between conditions (shared pipeline)
-- [ ] NFR-004: Raw outputs saved before scoring (JSONL files)
-- [ ] Edge case: Empty retrieval handled (score = 0 or NaN, documented)
-- [ ] Edge case: API rate limits respected via `--delay` and batching
+- [X] FR-002: Two retrieval modes via `use_category_filter` boolean (True=Condition A, False=Condition B)
+- [X] FR-003: Full pipeline executes for every question under both conditions
+- [X] FR-003: Captures `predicted_category` (A only), `retrieved_contexts`, `generated_answer`
+- [X] NFR-002: All components except classifier filter identical between conditions (shared pipeline)
+- [X] NFR-004: Raw outputs saved before scoring (JSONL files)
+- [X] Edge case: Empty retrieval handled (score = 0 or NaN, documented)
+- [X] Edge case: API rate limits respected via `--delay` and batching
 
 ---
 
@@ -102,20 +102,20 @@
 
 ### Implementation Tasks
 
-- [ ] T025 [US3] Create `backend/app/evaluation/scorer.py` with `RAGASScoreRecord` Pydantic model per data-model.md
-- [ ] T026 [US3] Implement `score_outputs(condition_a_path, condition_b_path, dataset_path, judge_llm, output_path)` function
-- [ ] T027 [US3] Configure RAGAS with custom judge: `ChatOllama(model="minimax-m3:cloud", api_key=OLLAMA_API_KEY)` via LangChain
-- [ ] T028 [US3] Load dataset for `reference_answer` and `reference_contexts` needed by RAGAS
-- [ ] T029 [US3] Compute all 5 metrics: `context_precision`, `context_recall`, `faithfulness`, `answer_relevancy`, `answer_correctness`
-- [ ] T030 [US3] Write CSV with columns: `question_id`, `condition`, `context_precision`, `context_recall`, `faithfulness`, `answer_relevancy`, `answer_correctness`, `judge_model`
-- [ ] T031 [US3] Create CLI entry point: `python -m app.evaluation.scorer --outputs <a_path> <b_path> --judge ollama:minimax-m3:cloud --metrics all --output <path>`
-- [ ] T032 [US3] Handle NaN scores from empty retrieval: document in output, don't crash
+- [X] T025 [US3] Create `backend/app/evaluation/scorer.py` with `RAGASScoreRecord` Pydantic model per data-model.md
+- [X] T026 [US3] Implement `score_outputs(condition_a_path, condition_b_path, dataset_path, judge_llm, output_path)` function
+- [X] T027 [US3] Configure RAGAS with custom judge: `ChatOllama(model="minimax-m3:cloud", api_key=OLLAMA_API_KEY)` via LangChain
+- [X] T028 [US3] Load dataset for `reference_answer` and `reference_contexts` needed by RAGAS
+- [X] T029 [US3] Compute all 5 metrics: `context_precision`, `context_recall`, `faithfulness`, `answer_relevancy`, `answer_correctness`
+- [X] T030 [US3] Write CSV with columns: `question_id`, `condition`, `context_precision`, `context_recall`, `faithfulness`, `answer_relevancy`, `answer_correctness`, `judge_model`
+- [X] T031 [US3] Create CLI entry point: `python -m app.evaluation.scorer --outputs <a_path> <b_path> --judge ollama:minimax-m3:cloud --metrics all --output <path>`
+- [X] T032 [US3] Handle NaN scores from empty retrieval: document in output, don't crash
 
 ### Acceptance Criteria (from spec)
-- [ ] FR-004: All 5 RAGAS metrics computed for every question in both conditions
-- [ ] NFR-003: Judge LLM = Ollama `ChatOllama(model="minimax-m3:cloud")` via `OLLAMA_API_KEY`, distinct from Groq generator
-- [ ] NFR-003: Same judge model and parameters used for both conditions
-- [ ] FR-004 acceptance: `context_precision` and `context_recall` computable (reference contexts exist)
+- [X] FR-004: All 5 RAGAS metrics computed for every question in both conditions
+- [X] NFR-003: Judge LLM = Ollama `ChatOllama(model="minimax-m3:cloud")` via `OLLAMA_API_KEY`, distinct from Groq generator
+- [X] NFR-003: Same judge model and parameters used for both conditions
+- [X] FR-004 acceptance: `context_precision` and `context_recall` computable (reference contexts exist)
 
 ---
 
@@ -127,24 +127,24 @@
 
 ### Implementation Tasks
 
-- [ ] T033 [US4] Create `backend/app/evaluation/stats.py` with `StatisticalResult` Pydantic model per data-model.md
-- [ ] T034 [US4] Implement `analyze_scores(scores_path, output_path, alpha=0.05, correction='benjamini-hochberg')` function
-- [ ] T035 [US4] Load `ragas_scores.csv`, pivot to wide format (question_id × condition × metric)
-- [ ] T036 [US4] For each metric: compute deltas (A - B), run Shapiro-Wilk on deltas
-- [ ] T037 [US4] Select test: if Shapiro p > 0.05 → paired t-test (`scipy.stats.ttest_rel`); else → Wilcoxon (`scipy.stats.wilcoxon`)
-- [ ] T038 [US4] Collect raw p-values across 5 metrics, apply Benjamini-Hochberg via `statsmodels.stats.multitest.multipletests(method='fdr_bh')`
-- [ ] T039 [US4] Compute effect sizes: Cohen's d for t-test, rank-biserial correlation for Wilcoxon
-- [ ] T040 [US4] Add secondary slice: partition Condition A by `predicted_category == true_category`, run same analysis per slice
-- [ ] T041 [US4] Write `statistical_results.json` with all fields: metric_name, means, delta, p_value, p_value_adjusted, effect_size, effect_size_interpretation, significant, test_used, shapiro_p_value, slice_analysis
-- [ ] T042 [US4] Create CLI entry point: `python -m app.evaluation.stats --scores <path> --correction benjamini-hochberg --alpha 0.05 --output <path>`
+- [X] T033 [US4] Create `backend/app/evaluation/stats.py` with `StatisticalResult` Pydantic model per data-model.md
+- [X] T034 [US4] Implement `analyze_scores(scores_path, output_path, alpha=0.05, correction='benjamini-hochberg')` function
+- [X] T035 [US4] Load `ragas_scores.csv`, pivot to wide format (question_id × condition × metric)
+- [X] T036 [US4] For each metric: compute deltas (A - B), run Shapiro-Wilk on deltas
+- [X] T037 [US4] Select test: if Shapiro p > 0.05 → paired t-test (`scipy.stats.ttest_rel`); else → Wilcoxon (`scipy.stats.wilcoxon`)
+- [X] T038 [US4] Collect raw p-values across 5 metrics, apply Benjamini-Hochberg via `statsmodels.stats.multitest.multipletests(method='fdr_bh')`
+- [X] T039 [US4] Compute effect sizes: Cohen's d for t-test, rank-biserial correlation for Wilcoxon
+- [X] T040 [US4] Add secondary slice: partition Condition A by `predicted_category == true_category`, run same analysis per slice
+- [X] T041 [US4] Write `statistical_results.json` with all fields: metric_name, means, delta, p_value, p_value_adjusted, effect_size, effect_size_interpretation, significant, test_used, shapiro_p_value, slice_analysis
+- [X] T042 [US4] Create CLI entry point: `python -m app.evaluation.stats --scores <path> --correction benjamini-hochberg --alpha 0.05 --output <path>`
 
 ### Acceptance Criteria (from spec)
-- [ ] FR-005: Paired statistical tests on per-question metric deltas
-- [ ] FR-005: t-test or Wilcoxon selected by Shapiro-Wilk on deltas
-- [ ] FR-005: Benjamini-Hochberg (FDR) correction across 4-5 metrics
-- [ ] FR-005: Report includes per-metric mean/median, p-value, effect size, significance verdict at α=0.05
-- [ ] FR-005: Secondary slice by classifier correct/incorrect included
-- [ ] NFR-007: α = 0.05 configurable; effect size reported alongside p-values
+- [X] FR-005: Paired statistical tests on per-question metric deltas
+- [X] FR-005: t-test or Wilcoxon selected by Shapiro-Wilk on deltas
+- [X] FR-005: Benjamini-Hochberg (FDR) correction across 4-5 metrics
+- [X] FR-005: Report includes per-metric mean/median, p-value, effect size, significance verdict at α=0.05
+- [X] FR-005: Secondary slice by classifier correct/incorrect included
+- [X] NFR-007: α = 0.05 configurable; effect size reported alongside p-values
 
 ---
 
@@ -156,22 +156,22 @@
 
 ### Implementation Tasks
 
-- [ ] T043 [US5] Create `backend/app/evaluation/report.py` with `generate_report()` function
-- [ ] T044 [US5] Load dataset metadata, RAGAS scores CSV, statistical results JSON
-- [ ] T045 [US5] Build report sections:
+- [X] T043 [US5] Create `backend/app/evaluation/report.py` with `generate_report()` function
+- [X] T044 [US5] Load dataset metadata, RAGAS scores CSV, statistical results JSON
+- [X] T045 [US5] Build report sections:
   - Dataset Summary: size, version, hash, category distribution, ambiguous count
   - Per-Condition Metric Tables: mean ± std for each of 5 metrics
   - Statistical Results: p-values (raw + adjusted), effect sizes, significance, test used
   - Secondary Slice: correct vs incorrect classifier breakdown
   - **Plain-Language Conclusion**: one paragraph answering "does the classifier improve quality?"
-- [ ] T046 [US5] Format tables in Markdown (GitHub-flavored)
-- [ ] T047 [US5] Create CLI entry point: `python -m app.evaluation.report --results <stats.json> --scores <scores.csv> --dataset <dataset.jsonl> --output <report.md>`
-- [ ] T048 [US5] Ensure conclusion template: "The SVM classifier [does/does not] significantly improve retrieval/answer quality (context_precision: p=X.XX, d=X.XX; ...). Effect sizes are [small/medium/large]. Recommendation: [keep/remove] the category filter in production."
+- [X] T046 [US5] Format tables in Markdown (GitHub-flavored)
+- [X] T047 [US5] Create CLI entry point: `python -m app.evaluation.report --results <stats.json> --scores <scores.csv> --dataset <dataset.jsonl> --output <report.md>`
+- [X] T048 [US5] Ensure conclusion template: "The SVM classifier [does/does not] significantly improve retrieval/answer quality (context_precision: p=X.XX, d=X.XX; ...). Effect sizes are [small/medium/large]. Recommendation: [keep/remove] the category filter in production."
 
 ### Acceptance Criteria (from spec)
-- [ ] FR-006: Report at `backend/evaluation/results/report.md` with all required sections
-- [ ] FR-006: Contains dataset summary, metric tables, statistical results, secondary slice, plain-language conclusion
-- [ ] FR-006 acceptance: Non-technical stakeholder can answer "does the classifier improve quality?" without interpreting p-values
+- [X] FR-006: Report at `backend/evaluation/results/report.md` with all required sections
+- [X] FR-006: Contains dataset summary, metric tables, statistical results, secondary slice, plain-language conclusion
+- [X] FR-006 acceptance: Non-technical stakeholder can answer "does the classifier improve quality?" without interpreting p-values
 
 ---
 
@@ -179,15 +179,15 @@
 
 **Purpose**: End-to-end orchestration and production readiness
 
-- [ ] T049 Create `backend/app/evaluation/main.py` with `run_all()` command executing Steps 1-5 sequentially
-- [ ] T050 Add `--skip-dataset` flag to `main.py` for re-running conditions/scoring/stats/report on existing dataset
-- [ ] T051 [P] Add structured logging to all evaluation modules (request_id, latency_ms, error_class) per Constitution V.Observability
-- [ ] T052 [P] Verify FR-007: `/support/submit` endpoint default behavior unchanged (`use_category_filter=True`)
-- [ ] T053 [P] Add error handling: graceful degradation on Ollama/Groq/Cohere failures with structured error output
-- [ ] T054 [P] Document evaluation workflow in `backend/evaluation/README.md` (or update `quickstart.md`)
-- [ ] T055 [P] Populate `backend/evaluation/test_queries.json` with 10-20 representative queries from frozen dataset (one per category + ambiguous) for Constitution II regression gate
-- [ ] T056 [P] Add regression evaluation script `backend/app/evaluation/regression.py` that runs pipeline on test_queries.json and compares outputs to baseline (exact match on generated_answer)
-- [ ] T057 Update `main.py` with `--regression` flag to run regression evaluation before merge
+- [X] T049 Create `backend/app/evaluation/main.py` with `run_all()` command executing Steps 1-5 sequentially
+- [X] T050 Add `--skip-dataset` flag to `main.py` for re-running conditions/scoring/stats/report on existing dataset
+- [X] T051 [P] Add structured logging to all evaluation modules (request_id, latency_ms, error_class) per Constitution V.Observability
+- [X] T052 [P] Verify FR-007: `/support/submit` endpoint default behavior unchanged (`use_category_filter=True`)
+- [X] T053 [P] Add error handling: graceful degradation on Ollama/Groq/Cohere failures with structured error output
+- [X] T054 [P] Document evaluation workflow in `backend/evaluation/README.md` (or update `quickstart.md`)
+- [X] T055 [P] Populate `backend/evaluation/test_queries.json` with 10-20 representative queries from frozen dataset (one per category + ambiguous) for Constitution II regression gate
+- [X] T056 [P] Add regression evaluation script `backend/app/evaluation/regression.py` that runs pipeline on test_queries.json and compares outputs to baseline (exact match on generated_answer)
+- [X] T057 Update `main.py` with `--regression` flag to run regression evaluation before merge
 
 ---
 

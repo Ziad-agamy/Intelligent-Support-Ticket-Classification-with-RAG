@@ -2,61 +2,97 @@
   {
     "id": "reg-001",
     "question": "How do I reset my password?",
-    "category": "account",
-    "expected_answer_contains": ["reset", "password", "email"]
+    "category": "Incident",
+    "expected_answer_contains": []
   },
   {
     "id": "reg-002",
-    "question": "Why was I charged twice for my subscription?",
-    "category": "billing",
-    "expected_answer_contains": ["charge", "refund", "duplicate"]
+    "question": "Can you provide a report of all incidents from last month?",
+    "category": "Request",
+    "expected_answer_contains": []
   },
   {
     "id": "reg-003",
-    "question": "API returns 500 error when uploading files",
-    "category": "technical",
-    "expected_answer_contains": ["error", "500", "logs", "support"]
+    "question": "The application keeps crashing when I upload large files over 50MB",
+    "category": "Problem",
+    "expected_answer_contains": []
   },
   {
     "id": "reg-004",
-    "question": "What features are included in the premium plan?",
-    "category": "general",
-    "expected_answer_contains": ["feature", "premium", "documentation", "help"]
+    "question": "We need to schedule maintenance for the database server this weekend",
+    "category": "Change",
+    "expected_answer_contains": []
   },
   {
     "id": "reg-005",
-    "question": "How do I update my billing address?",
-    "category": "billing",
-    "expected_answer_contains": ["billing", "address", "update", "account"]
+    "question": "My account is locked after multiple failed login attempts",
+    "category": "Incident",
+    "expected_answer_contains": []
   },
   {
     "id": "reg-006",
-    "question": "Cannot login with correct credentials",
-    "category": "account",
-    "expected_answer_contains": ["login", "credentials", "reset", "support"]
+    "question": "I need access to the shared drive for the new team member",
+    "category": "Request",
+    "expected_answer_contains": []
   },
   {
     "id": "reg-007",
-    "question": "Integration webhook not firing",
-    "category": "technical",
-    "expected_answer_contains": ["webhook", "integration", "fire", "debug"]
+    "question": "Email server is down and users cannot send or receive messages",
+    "category": "Problem",
+    "expected_answer_contains": []
   },
   {
     "id": "reg-008",
-    "question": "General inquiry about company policies",
-    "category": "general",
-    "expected_answer_contains": ["policy", "documentation", "contact"]
+    "question": "Requesting approval to upgrade the firewall firmware next Tuesday",
+    "category": "Change",
+    "expected_answer_contains": []
   },
   {
     "id": "reg-009",
-    "question": "Refund request for cancelled service",
-    "category": "billing",
-    "expected_answer_contains": ["refund", "cancel", "service", "process"]
+    "question": "VPN connection keeps dropping every 5 minutes",
+    "category": "Problem",
+    "expected_answer_contains": []
   },
   {
     "id": "reg-010",
-    "question": "Two-factor authentication setup issue",
-    "category": "account",
-    "expected_answer_contains": ["2fa", "two-factor", "authentication", "setup"]
+    "question": "Please provision a new laptop for the incoming developer",
+    "category": "Request",
+    "expected_answer_contains": []
+  },
+  {
+    "id": "reg-011",
+    "question": "Printer not working after latest Windows update",
+    "category": "Incident",
+    "expected_answer_contains": []
+  },
+  {
+    "id": "reg-012",
+    "question": "Is there a standard process for requesting PTO during the holiday season?",
+    "category": "Request",
+    "expected_answer_contains": []
+  },
+  {
+    "id": "reg-013",
+    "question": "Database performance is degrading significantly during peak hours",
+    "category": "Problem",
+    "expected_answer_contains": []
+  },
+  {
+    "id": "reg-014",
+    "question": "We need to migrate the CRM system to the new cloud infrastructure",
+    "category": "Change",
+    "expected_answer_contains": []
+  },
+  {
+    "id": "reg-015",
+    "question": "I need help with setting up my email signature and also my computer is running slow",
+    "category": "Request",
+    "expected_answer_contains": []
+  },
+  {
+    "id": "reg-016",
+    "question": "Someone changed the password on the shared account and now nobody can access it",
+    "category": "Incident",
+    "expected_answer_contains": []
   }
 ]

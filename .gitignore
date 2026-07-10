@@ -30,6 +30,22 @@ yarn-error.log*
 # backend/rag_artifacts/  # uncommented for Azure deploy — BM25 pickles required at startup
 backend/data/*.csv
 
+# Python packages
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+# Generated Evaluation Artifacts
+backend/evaluation/dataset/
+backend/evaluation/results/
+
 # General OS
 .DS_Store
+Thumbs.db
 *.log
+*.swp
+
+# IDE
+.vscode/
+.idea/

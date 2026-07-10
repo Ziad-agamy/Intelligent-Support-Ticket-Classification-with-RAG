@@ -48,13 +48,15 @@ class Retriever():
             base_retriever=hybrid_retriever
         )
 
-    async def retrieve_docs(self, query: str, category: str = None) -> List[Document]:
+    async def retrieve_docs(self, query: str, category: str = None, use_category_filter: bool = True) -> List[Document]:
         if self.__retriever is None:
             self.__retriever = self.__build_retriever()
 
-        if category:
-            self.__retriever.base_retriever.retrievers[1].search_kwargs["filter"] = {"type": category}
-            self.__active_bm25 = self.__bm25_by_type.get(category, self.__bm25_by_type["__all__"])
+        effective_category = category if use_category_filter else None
+
+        if effective_category:
+            self.__retriever.base_retriever.retrievers[1].search_kwargs["filter"] = {"type": effective_category}
+            self.__active_bm25 = self.__bm25_by_type.get(effective_category, self.__bm25_by_type["__all__"])
         else:
             self.__retriever.base_retriever.retrievers[1].search_kwargs.pop("filter", None)
             self.__active_bm25 = self.__bm25_by_type["__all__"]
