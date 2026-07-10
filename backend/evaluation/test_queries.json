@@ -1,1 +1,62 @@
-
+[
+  {
+    "id": "reg-001",
+    "question": "How do I reset my password?",
+    "category": "account",
+    "expected_answer_contains": ["reset", "password", "email"]
+  },
+  {
+    "id": "reg-002",
+    "question": "Why was I charged twice for my subscription?",
+    "category": "billing",
+    "expected_answer_contains": ["charge", "refund", "duplicate"]
+  },
+  {
+    "id": "reg-003",
+    "question": "API returns 500 error when uploading files",
+    "category": "technical",
+    "expected_answer_contains": ["error", "500", "logs", "support"]
+  },
+  {
+    "id": "reg-004",
+    "question": "What features are included in the premium plan?",
+    "category": "general",
+    "expected_answer_contains": ["feature", "premium", "documentation", "help"]
+  },
+  {
+    "id": "reg-005",
+    "question": "How do I update my billing address?",
+    "category": "billing",
+    "expected_answer_contains": ["billing", "address", "update", "account"]
+  },
+  {
+    "id": "reg-006",
+    "question": "Cannot login with correct credentials",
+    "category": "account",
+    "expected_answer_contains": ["login", "credentials", "reset", "support"]
+  },
+  {
+    "id": "reg-007",
+    "question": "Integration webhook not firing",
+    "category": "technical",
+    "expected_answer_contains": ["webhook", "integration", "fire", "debug"]
+  },
+  {
+    "id": "reg-008",
+    "question": "General inquiry about company policies",
+    "category": "general",
+    "expected_answer_contains": ["policy", "documentation", "contact"]
+  },
+  {
+    "id": "reg-009",
+    "question": "Refund request for cancelled service",
+    "category": "billing",
+    "expected_answer_contains": ["refund", "cancel", "service", "process"]
+  },
+  {
+    "id": "reg-010",
+    "question": "Two-factor authentication setup issue",
+    "category": "account",
+    "expected_answer_contains": ["2fa", "two-factor", "authentication", "setup"]
+  }
+]

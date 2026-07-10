@@ -79,3 +79,9 @@ npm run dev   # serves on :3000, proxies /api & /support to :8000
 - **Live mode**: configured at `.impeccable/live/config.json` (Vite SPA, single shell `frontend/index.html`). CSP check returned no signals.
 
 When working on frontend code, read `PRODUCT.md` and `DESIGN.md` first; their bans and tokens override any reflex defaults.
+
+<!-- SPECKIT START -->
+For additional context about technologies to be used, project structure,
+shell commands, and other important information, read the current plan:
+`specs/001-rag-evaluation/plan.md`
+<!-- SPECKIT END -->
