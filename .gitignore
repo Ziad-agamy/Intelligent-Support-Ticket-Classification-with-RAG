@@ -30,6 +30,11 @@ yarn-error.log*
 # backend/rag_artifacts/  # uncommented for Azure deploy — BM25 pickles required at startup
 backend/data/*.csv
 
+# Agent / infra metadata
+.agents/
+.azure/
+.impeccable/
+
 # General OS
 .DS_Store
 *.log

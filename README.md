@@ -1,18 +1,37 @@
 # Customer Support Ticket System
 
-An intelligent, AI-powered customer support ticket system that automates query handling using a Retrieval-Augmented Generation (RAG) pipeline. Users submit support tickets through a web form, and the system classifies their query, retrieves relevant information from a knowledge base, and generates a contextual AI response in real time.
+An intelligent, AI-powered support ticket system that classifies user queries, retrieves relevant knowledge, and generates contextual responses in real time via a Retrieval-Augmented Generation (RAG) pipeline.
+
+- **User** submits a ticket through a web form.
+- **SVM classifier** categorizes the question (billing, technical support, account, etc.).
+- **Hybrid retriever** searches a knowledge base via Pinecone (vector similarity, 0.7 weight) and BM25 (keyword, 0.3 weight) with per-category indices.
+- **Cohere reranker** compresses and re-ranks the top documents.
+- **Groq LLM** (Llama 3.3 70B) generates a grounded, human-readable response.
+- Ticket and response are persisted to PostgreSQL.
 
 ---
 
-## How It Works
+## Architecture
 
-1. **User submits a ticket** via the React frontend (name, email, phone, question).
-2. **SVM classifier** categorizes the question (e.g. billing, technical support, account).
-3. **Hybrid retriever** searches a knowledge base using Pinecone (vector similarity 0.7 weight) + BM25 (keyword 0.3 weight) with per-category BM25 indices.
-4. **Cohere reranker** compresses and re-ranks the top retrieved documents.
-5. **Groq LLM** (Llama 3.3 70B) generates a grounded, human-readable response based strictly on the retrieved context.
-6. Ticket and AI response are persisted to PostgreSQL.
-7. The user sees the response rendered as Markdown on a thank-you page.
+```
+User ──► React SPA ──► FastAPI ──► SVM Classifier
+                                      │
+                                      ▼
+                               Hybrid Retriever
+                          ┌──────────┴──────────┐
+                          ▼                      ▼
+                    Pinecone (0.7)         BM25 (0.3)
+                          │                      │
+                          └──────────┬──────────┘
+                                     ▼
+                             Cohere Reranker
+                                     │
+                                     ▼
+                               Groq LLM
+                                     │
+                                     ▼
+                            Response + PostgreSQL
+```
 
 ---
 
@@ -20,16 +39,18 @@ An intelligent, AI-powered customer support ticket system that automates query h
 
 | Layer | Technology |
 |---|---|
-| **Backend** | Python 3.9+, FastAPI, Uvicorn |
-| **Frontend** | React 18, Vite, React Router, react-markdown |
-| **Database** | PostgreSQL 16, SQLAlchemy (async) |
-| **Vector Store** | Pinecone (Cosine similarity) |
-| **Keyword Search** | BM25 (rank_bm25) |
+| **Backend** | Python 3.11, FastAPI, Uvicorn |
+| **Frontend** | React 18, Vite, React Router, react-markdown, Lucide icons |
+| **Database** | PostgreSQL 16 (Supabase), SQLAlchemy async |
+| **Vector Store** | Pinecone (cosine similarity) |
+| **Keyword Search** | BM25 (`rank_bm25`) |
 | **Embeddings** | Ollama — `qwen3-embedding:0.6b` |
 | **Reranking** | Cohere — `rerank-english-v3.0` |
 | **LLM** | Groq — `llama-3.3-70b-versatile` |
-| **Classifier** | Scikit-learn SVM + TF-IDF |
-| **LangChain** | langchain, langchain-core, langchain-community, langchain-cohere, langchain-groq, langchain-ollama, langchain-pinecone |
+| **Classifier** | Scikit-learn SVM + TF-IDF (pre-trained) |
+| **Language Detection** | `langdetect` |
+| **Infrastructure** | Azure Container Apps, ACR, Key Vault, App Insights |
+| **IaC** | Bicep |
 
 ---
 
@@ -49,7 +70,7 @@ An intelligent, AI-powered customer support ticket system that automates query h
 │   │   │   ├── svm_model.pkl          # Pre-trained classifier
 │   │   │   └── tfidf.pkl              # Pre-trained vectorizer
 │   │   ├── rag/
-│   │   │   ├── retriever.py           # Pinecone + per-category BM25 + Cohere rerank
+│   │   │   ├── retriever.py           # Pinecone + BM25 + Cohere rerank
 │   │   │   └── generator.py           # Prompt loading + LLM invocation
 │   │   ├── database/
 │   │   │   ├── base.py                # SQLAlchemy DeclarativeBase
@@ -64,7 +85,7 @@ An intelligent, AI-powered customer support ticket system that automates query h
 │   │   └── prompts/
 │   │       └── generator_prompt.md    # LLM system prompt
 │   ├── scripts/
-│   │   ├── ingest_knowledge.py        # CSV → Pinecone + rag_artifacts/ builder
+│   │   ├── ingest_knowledge.py        # CSV → Pinecone + BM25 artifacts
 │   │   └── M1_2.ipynb                 # Data exploration notebook
 │   ├── data/
 │   │   ├── clean.csv                  # Cleaned knowledge base
@@ -72,67 +93,52 @@ An intelligent, AI-powered customer support ticket system that automates query h
 │   │   ├── cleaning.ipynb
 │   │   └── analysis/                  # EDA charts
 │   ├── evaluation/                    # Stubs (no test framework)
-│   │   ├── evaluate.py
-│   │   ├── test_queries.json
-│   │   └── results/
 │   ├── rag_artifacts/                 # Local BM25 cache (gitignored)
-│   │   ├── knowledge_corpus.pkl       # Raw chunked documents
-│   │   └── bm25_by_type.pkl           # Per-category BM25 retrievers + __all__
+│   ├── Dockerfile                     # Container image for Azure
+│   ├── startup.sh
+│   ├── runtime.txt
 │   ├── requirements.txt
 │   ├── .env                           # API keys + DB credentials (gitignored)
 │   └── .env.example                   # Template for .env
 ├── frontend/                          # React SPA
 │   ├── src/
-│   │   ├── main.jsx                   # React entry, BrowserRouter
+│   │   ├── main.jsx                   # Entry point, BrowserRouter
 │   │   ├── App.jsx                    # Support form component
 │   │   ├── pages/
 │   │   │   ├── ThankYou.jsx           # Response display (Markdown)
 │   │   │   └── ThankYou.css
+│   │   ├── tokens.css                 # Design system primitives (OKLCH)
 │   │   ├── Form.css
-│   │   └── index.css
+│   │   └── index.css                  # Global reset, base, shell
 │   ├── index.html
 │   ├── vite.config.js                 # Dev proxy: /api, /support → :8000
+│   ├── vite.config.js
+│   ├── .env.production                # Prod API URL
 │   └── package.json
-├── .gitignore
+├── infra/                             # Azure Bicep IaC
+│   ├── azure.yaml                     # AZD config
+│   ├── main.bicep                     # Orchestrator
+│   └── modules/                       # Log Analytics, App Insights, ACR, etc.
+├── .azure/
+│   └── deployment-plan.md             # Deployment plan
+├── deploy.ps1                         # Two-phase Azure deployment script
 ├── AGENTS.md
-├── README.md
-└── skills-lock.json
+└── README.md
 ```
 
 ---
 
-## Prerequisites
+## Quick Start
 
-### Required Running Services
+### Prerequisites
 
 | Service | Details |
 |---|---|
-| PostgreSQL | Running on the host/port configured in `backend/.env` |
+| PostgreSQL | Running on host/port from `backend/.env` |
 | Ollama | Model `qwen3-embedding:0.6b` pulled and accessible |
-| Groq | API key in `backend/.env` — `GROQ_API_KEY` |
-| Cohere | API key in `backend/.env` — `COHERE_API_KEY` |
-| Pinecone | API key in `backend/.env` — `PINECONE_API_KEY`, pre-created index — `PINECONE_INDEX_NAME` |
-
-### Environment Variables
-
-Copy `backend/.env.example` to `backend/.env` and fill in your values:
-
-| Variable | Description |
-|---|---|
-| `COHERE_API_KEY` | Cohere API key for reranking |
-| `GROQ_API_KEY` | Groq API key for LLM inference |
-| `PINECONE_API_KEY` | Pinecone API key for vector store |
-| `PINECONE_INDEX_NAME` | Pinecone index name (e.g. `chat-ticket`) |
-| `OLLAMA_BASE_URL` | Ollama server URL (default: `http://localhost:11434`) |
-| `PGHOST` | PostgreSQL host |
-| `PGPORT` | PostgreSQL port (default: `5432`) |
-| `PGDATABASE` | PostgreSQL database name |
-| `PGUSER` | PostgreSQL user |
-| `PGPASSWORD` | PostgreSQL password |
-
----
-
-## Quick Start
+| Groq | API key in `backend/.env` |
+| Cohere | API key in `backend/.env` |
+| Pinecone | API key + pre-created index in `backend/.env` |
 
 ### Backend
 
@@ -144,7 +150,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-The backend starts at `http://localhost:8000`. Tables are auto-created on first startup.
+Tables are auto-created on first startup. The backend starts at `http://localhost:8000`.
 
 ### Frontend
 
@@ -154,11 +160,31 @@ npm install
 npm run dev
 ```
 
-The frontend starts at `http://localhost:3000` and proxies `/api` and `/support` requests to the backend.
+The frontend starts at `http://localhost:3000` and proxies `/api` and `/support` to the backend.
 
 ---
 
-## API Endpoints
+## Environment Variables
+
+Copy `backend/.env.example` to `backend/.env`:
+
+| Variable | Description |
+|---|---|
+| `COHERE_API_KEY` | Cohere API key for reranking |
+| `GROQ_API_KEY` | Groq API key for LLM inference |
+| `PINECONE_API_KEY` | Pinecone API key for vector store |
+| `PINECONE_INDEX_NAME` | Pinecone index name (e.g. `chat-ticket`) |
+| `OLLAMA_BASE_URL` | Ollama server URL |
+| `OLLAMA_API_KEY` | Ollama API key (optional) |
+| `PGHOST` | PostgreSQL host |
+| `PGPORT` | PostgreSQL port |
+| `PGDATABASE` | PostgreSQL database name |
+| `PGUSER` | PostgreSQL user |
+| `PGPASSWORD` | PostgreSQL password |
+
+---
+
+## API
 
 | Method | Path | Description |
 |---|---|---|
@@ -171,9 +197,9 @@ The frontend starts at `http://localhost:3000` and proxies `/api` and `/support`
 ```json
 // Request
 {
-  "first_name": "John",
-  "last_name": "Doe",
-  "email": "john@example.com",
+  "first_name": "Jordan",
+  "last_name": "Reyes",
+  "email": "jordan@example.com",
   "phone": "+1 (555) 123-4567",
   "question": "How do I reset my password?"
 }
@@ -190,7 +216,7 @@ The frontend starts at `http://localhost:3000` and proxies `/api` and `/support`
 
 ## Data Ingestion
 
-The Pinecone index is pre-built. To rebuild it from `backend/data/clean.csv`:
+Rebuild the Pinecone index and BM25 artifacts from `backend/data/clean.csv`:
 
 ```powershell
 cd backend
@@ -198,14 +224,54 @@ cd backend
 python -c "from scripts.ingest_knowledge import Knowledge; Knowledge().ingest_knowledge()"
 ```
 
-This also regenerates the BM25 artifacts in `backend/rag_artifacts/`.
+Requires a pre-existing Pinecone index (name set in `PINECONE_INDEX_NAME`).
+
+---
+
+## Azure Deployment
+
+The system includes full Bicep infrastructure for Azure Container Apps.
+
+### Resources
+
+| Component | Azure Service |
+|---|---|
+| Backend API | Container App (Consumption, 0.5 CPU / 1Gi, min 1 replica) |
+| Image Registry | Container Registry (Basic) |
+| Monitoring | Log Analytics + Application Insights |
+| Secrets | Key Vault (Standard, RBAC) |
+
+### Deploy
+
+```powershell
+./deploy.ps1 -SubscriptionId "<id>" -ResourceGroup "rg-support-ticket" -Location "eastus"
+```
+
+This two-phase script:
+1. Deploys infrastructure with a placeholder image
+2. Builds and pushes the real image to ACR
+3. Configures managed identity auth
+4. Populates Key Vault secrets
+5. Updates the Container App and verifies the health endpoint
+
+---
+
+## Design System
+
+The frontend uses a calm, expert visual system defined in `frontend/src/tokens.css`:
+
+- **Color**: OKLCH throughout — burnt honey primary (`oklch(0.620 0.180 56)`), slate-blue accent (`oklch(0.450 0.105 250)`), pure white surfaces
+- **Type**: Inter Variable, fixed rem scale, sentence-case only
+- **Motion**: `cubic-bezier(0.22, 1, 0.36, 1)` easing, `prefers-reduced-motion` honored
+- **Accessibility**: WCAG 2.2 AA, focus rings never removed, touch targets ≥ 44px, ARIA labels on all fields
+- **Banned**: No purple/indigo, no glassmorphism, no gradient text, no bounce easing, no `translateY(-2px)` hover bumps
 
 ---
 
 ## Notes
 
-- Tables are auto-created on first startup via `Base.metadata.create_all`.
-- The SVM classifier (`svm_model.pkl`, `tfidf.pkl`) and TF-IDF vectorizer are pre-trained and tracked in git.
-- `backend/rag_artifacts/` must exist at startup (it's required for BM25). It's gitignored and can be regenerated via the ingestion script.
-- If you encounter `ModuleNotFoundError: No module named 'langchain_classic'`, this is a known issue — the intended imports (`EnsembleRetriever`, `ContextualCompressionRetriever`) should come from `langchain.retrievers` or `langchain_community` rather than `langchain_classic`.
+- Database tables auto-create on first startup via `Base.metadata.create_all`.
+- The SVM classifier (`svm_model.pkl`, `tfidf.pkl`) is pre-trained and tracked in git.
+- `backend/rag_artifacts/` must exist at startup for BM25. It is gitignored and can be regenerated via the ingestion script.
+- Known issue: `from langchain_classic.retrievers import EnsembleRetriever` — the intended imports should come from `langchain.retrievers` or `langchain_community`.
 - No test framework, linter, or type checker is currently configured.
